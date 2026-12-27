@@ -1,5 +1,22 @@
 # GS1000 · Relic Rescue
 
+> *"I built a ship to cross the dark between the stars —*
+> *and then I opened the hangar doors.*
+> *Take her. Fly her. Make her yours.*
+> *Some things grow brighter the more freely they are given."*
+>
+> — Hemant Singh
+
+## Free for everyone
+
+Everything here is free — the game, the code and the GS1000 spaceship model
+(`assets/gs1000.glb`). Play it, download it, study it, remix it, put the ship
+in your own worlds and build something new with it. No sign-ups, no paywalls,
+no catch. A mention of **Hemant Singh** as the creator is always appreciated,
+and if you make something with it, I would love to see it.
+
+## About the game
+
 A browser game and flight simulator for the GS1000 pod, built from
 `GS1000 ADVANCED v6.blend`. Eight relics lie on a curved planet. Fly each one
 from its landing site up to the carrier ASTRAEA in orbit, dock in its hangar
