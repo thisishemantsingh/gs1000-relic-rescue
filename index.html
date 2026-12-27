@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GS1000 · Relic Rescue</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="loading">
+    <div class="brand">GS1000</div>
+    <div class="sub">RELIC RESCUE · interstellar transfer pod flight sim</div>
+    <div class="bar"><div id="loadbar"></div></div>
+    <div id="loadtext">Loading ship…</div>
+  </div>
+
+  <!-- primary flight display -->
+  <div id="hud" class="hidden">
+    <div class="panel pfd">
+      <div class="row big"><span class="lbl">SPD</span><span id="h-speed">0</span><span class="unit">m/s</span></div>
+      <div class="row"><span class="lbl">MACH</span><span id="h-mach">0.00</span></div>
+      <div class="row"><span class="lbl">SET</span><span id="h-set">—</span><span class="unit">m/s · space</span></div>
+      <div class="row big"><span class="lbl">ALT</span><span id="h-alt">0</span><span class="unit">m</span></div>
+      <div class="row"><span class="lbl">V/S</span><span id="h-vs">0</span><span class="unit">m/s</span></div>
+      <div class="row"><span class="lbl">HDG</span><span id="h-hdg">000</span><span class="unit">°</span></div>
+      <div class="row"><span class="lbl">PAD</span><span id="h-pad">0</span><span class="unit" id="h-padu">m</span></div>
+      <div class="row"><span class="lbl">MODE</span><span id="h-mode" class="tag">LANDED</span></div>
+      <div class="row"><span class="lbl">AUTO</span><span id="h-ap" class="tag off">OFF</span></div>
+      <div class="gauges">
+        <div class="gauge"><div class="gl">MAIN</div><div class="gb"><div id="g-main"></div></div></div>
+        <div class="gauge"><div class="gl">LIFT</div><div class="gb"><div id="g-lift"></div></div></div>
+        <div class="gauge"><div class="gl">CAP</div><div class="gb"><div id="g-cap"></div></div></div>
+        <div class="gauge"><div class="gl">FUEL</div><div class="gb"><div id="g-fuel"></div></div></div>
+        <div class="gauge"><div class="gl">HULL</div><div class="gb"><div id="g-hull"></div></div></div>
+      </div>
+    </div>
+
+    <div class="panel systems">
+      <div class="ptitle">THRUSTERS · more power = brighter flame</div>
+      <div class="thr"><label>Main throttle <kbd>↑</kbd><kbd>↓</kbd></label><input type="range" id="p-main" min="0" max="100" value="0"><span id="p-main-v">0%</span></div>
+      <div class="thr"><label>Lift power <kbd>[</kbd><kbd>]</kbd></label><input type="range" id="p-lift" min="20" max="100" value="100"><span id="p-lift-v">100%</span></div>
+      <div class="thr"><label>RCS power <kbd>;</kbd><kbd>'</kbd></label><input type="range" id="p-rcs" min="10" max="100" value="100"><span id="p-rcs-v">100%</span></div>
+      <div class="thr"><label>Space speed (m/s) <kbd>↑</kbd><kbd>↓</kbd></label><input type="range" id="p-speed" min="-20" max="600" step="5" value="0"><span id="p-speed-v">0</span></div>
+      <div class="btns">
+        <button data-act="liftmode" id="b-liftmode">Lift: AUTO <kbd>J</kbd></button>
+        <button data-act="station">Hold still <kbd>Z</kbd></button>
+        <button data-act="autodock" id="b-dock">Auto-dock <kbd>Y</kbd></button>
+        <button data-act="speedhold" id="b-speedhold">Speed hold: ON <kbd>I</kbd></button>
+        <button data-act="fullstop">All stop <kbd>0</kbd></button>
+      </div>
+      <div class="ptitle">SYSTEMS</div>
+      <div id="sys"></div>
+      <div class="ptitle">FLIGHT</div>
+      <div class="btns">
+        <button data-act="sas">SAS <kbd>X</kbd></button>
+        <button data-act="navlights">Nav lights <kbd>1</kbd></button>
+        <button data-act="frontlights">Front lights <kbd>2</kbd></button>
+        <button data-act="daytime">Day cycle <kbd>3</kbd></button>
+        <button data-act="cam">Camera <kbd>V</kbd></button>
+        <button data-act="sound">Sound</button>
+        <button data-act="help">Help <kbd>H</kbd></button>
+      </div>
+      <div class="ptitle">AUTOPILOT</div>
+      <div class="btns">
+        <button data-act="apland">Auto-land <kbd>L</kbd></button>
+        <button data-act="aptakeoff">Auto-takeoff <kbd>U</kbd></button>
+        <button data-act="demo">Full demo <kbd>N</kbd></button>
+      </div>
+      <div class="ptitle">GAME</div>
+      <div class="btns">
+        <button data-act="menu">Menu <kbd>Esc</kbd></button>
+        <button data-act="scn-approach">Supersonic approach</button>
+        <button data-act="scn-pad">Parked on pad</button>
+      </div>
+    </div>
+
+    <div id="mission" class="panel hidden">
+      <div class="mt"><span id="m-phase">MISSION</span><span id="m-steps"></span><span id="m-time">00:00</span></div>
+      <div id="m-obj"></div>
+      <div class="mbar"><div id="m-prog"></div></div>
+    </div>
+
+    <div id="comms" class="panel hidden">
+      <div class="face"><div class="visor"></div><div class="ant"></div></div>
+      <div class="cbody"><div class="who">K-7 · PILOT UNIT</div><div id="comms-log"></div></div>
+    </div>
+
+    <div id="marker"><div class="dia"></div><div id="mk-label"></div><div id="mk-dist"></div></div>
+
+    <div id="msg"></div>
+    <div id="warn"></div>
+    <canvas id="radar" width="180" height="180"></canvas>
+    <div id="camname"></div>
+    <div id="flash"></div>
+  </div>
+
+  <div id="menu" class="hidden">
+    <div class="brand">GS1000</div>
+    <div class="sub">RELIC RESCUE</div>
+    <p class="pitch">Eight relics lie on this planet. Fly each one from its landing site up to the carrier <b>ASTRAEA</b> in orbit,
+      dock and hand it over; the next site is revealed once it is aboard. The pads are hemmed in by huge pillars, walls and arches.
+      Your robot pilot <b>K-7</b> works the console and fetches each relic for you.</p>
+    <div class="mbtns">
+      <button data-act="menu" id="m-resume" class="hidden">Resume</button>
+      <button data-act="mission" class="primary">Start mission</button>
+      <button data-act="free">Free flight</button>
+      <button data-act="help">Controls</button>
+    </div>
+    <p class="pitch k8">Need a break? <b>K8</b> keeps a campfire on the highest summit — follow the smoke by day and the fire by night, land beside him and open the ramp.</p>
+    <p class="hint">Tip: press V for the cabin camera to watch K-7 fly, or the cockpit view and drag the mouse to look around.</p>
+  </div>
+
+  <div id="result" class="hidden">
+    <div id="r-title">MISSION COMPLETE</div>
+    <div id="r-stars"></div>
+    <div id="r-stats"></div>
+    <div class="mbtns"><button data-act="retry" class="primary">Fly again</button><button data-act="free">Free flight</button></div>
+  </div>
+
+  <div id="help" class="hidden">
+    <h2>GS1000 controls</h2>
+    <div class="cols">
+      <div>
+        <h3>Hover (ring wings open, front and back)</h3>
+        <p><kbd>↑</kbd> lift thrusters harder: climb · <kbd>↓</kbd> ease them off: descend</p>
+        <p><kbd>W</kbd>/<kbd>S</kbd> lean forward / back (moves that way)</p>
+        <p><kbd>A</kbd>/<kbd>D</kbd> roll left / right (slides sideways)</p>
+        <p><kbd>Q</kbd>/<kbd>E</kbd> turn left / right (ring wings tilt; turns in place)</p>
+        <p><kbd>J</kbd> manual lift: <kbd>↑</kbd>/<kbd>↓</kbd> set the lift output directly</p>
+        <h3>Flight (wings folded, main exhaust open)</h3>
+        <p><kbd>↑</kbd>/<kbd>↓</kbd> main thrusters faster / slower</p>
+        <p><kbd>W</kbd>/<kbd>S</kbd> nose down / up · <kbd>A</kbd>/<kbd>D</kbd> roll · <kbd>Q</kbd>/<kbd>E</kbd> turn</p>
+        <h3>Space (above 5,000 m, no air)</h3>
+        <p><kbd>W</kbd>/<kbd>S</kbd> pitch · <kbd>A</kbd>/<kbd>D</kbd> roll · <kbd>Q</kbd>/<kbd>E</kbd> turn</p>
+        <p><kbd>↑</kbd>/<kbd>↓</kbd> raise / lower the set speed (max 600 m/s, below 0 reverses) — the ship accelerates or retro-brakes to hold it</p>
+        <p><kbd>←</kbd>/<kbd>→</kbd> RCS sideways · <kbd>Space</kbd>/<kbd>C</kbd> RCS up / down</p>
+        <p><kbd>0</kbd> all stop · <kbd>I</kbd> speed hold on/off (off = raw throttle) · near ASTRAEA the limit drops automatically</p>
+        <p><kbd>Z</kbd> hold still (RCS cancels drift) · <kbd>Y</kbd> auto-dock / undock</p>
+      </div>
+      <div>
+        <h3>Systems</h3>
+        <p><kbd>F</kbd> ring wings · <kbd>R</kbd> rear lift engines (fold them for the 8 main jets)</p>
+        <p><kbd>T</kbd> main exhaust covers · <kbd>G</kbd> landing gear</p>
+        <p><kbd>O</kbd> front door · <kbd>P</kbd> canopy glass</p>
+        <p><kbd>B</kbd> boarding ramp (needs door + glass open) · <kbd>K</kbd> side shields</p>
+        <p><kbd>M</kbd> console screens · <kbd>X</kbd> stability assist</p>
+        <p><kbd>4</kbd> or the <b>Get off</b> button (when parked): K-7 walks out and sits somewhere to enjoy the view — next to K8 at his camp — and <b>Get back on</b> calls it aboard</p>
+        <p><kbd>1</kbd> nav lights (red front, green back, flashing) · <kbd>2</kbd> 5 white front lights · <kbd>3</kbd> day/night cycle: normal (sunset ~15 min after midday), fast, paused</p>
+        <p>Canopy glass (P) opens only below 25 m/s; the front door (O) works at any speed</p>
+        <h3>Thruster power (brighter = more thrust)</h3>
+        <p><kbd>↑</kbd>/<kbd>↓</kbd> (or <kbd>Shift</kbd>/<kbd>Ctrl</kbd>) main throttle · <kbd>[</kbd>/<kbd>]</kbd> lift power · <kbd>;</kbd>/<kbd>'</kbd> RCS power</p>
+        <h3>Other</h3>
+        <p><kbd>V</kbd> camera (chase, orbit, drone, cabin, cockpit — drag the mouse to look around, wheel to zoom — tower) · <kbd>L</kbd> auto-land · <kbd>U</kbd> auto-takeoff · <kbd>N</kbd> demo · <kbd>Esc</kbd> menu</p>
+      </div>
+    </div>
+    <p class="tip">Mission: open the door (O), glass (P) and ramp (B) on the pad and K-7 walks out to fetch the sample; close the ramp, take off, climb above 5,000 m, fly to ASTRAEA and brake,
+      drift into the hangar bay and stop over the ring, open door + glass and lower the ramp (B) so K-7 can carry the sample to the receptacle, then close it, undock (Y), and land back on the pad. Fuel runs low with heavy throttle; the carrier refuels you.</p>
+    <p class="tip">To land: open the ring wings (F) and rear engines (R) to brake and hover, lower the gear (G), then touch down on the pad slower than 4 m/s.
+      To fly fast: fold the rear engines (R) so the 8 main jets swing to the stern, open the exhaust (T), raise main throttle, then fold the wings.</p>
+    <button data-act="help">Close</button>
+  </div>
+
+  <!-- K-7 crew button: appears whenever the ship is parked -->
+  <button id="crewbtn" class="hidden" type="button"></button>
+
+  <!-- credit (bottom-right corner, on every screen) -->
+  <div id="credit">
+    <div id="credit-card" class="hidden">
+      <div class="cc-title">GS1000 · Relic Rescue</div>
+      <p>Designed and created by <b>Hemant Singh</b> — the ship, the world and the crew.
+        K8, the robot keeping the campfire on the highest summit, carries his consciousness.</p>
+      <a id="credit-linkedin-card" class="li-link" href="#" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a>
+    </div>
+    <button id="credit-btn" type="button">Created by Hemant Singh</button>
+    <a id="credit-linkedin" class="li-icon" href="#" target="_blank" rel="noopener noreferrer" title="Hemant Singh on LinkedIn" aria-label="Hemant Singh on LinkedIn">in</a>
+  </div>
+  <script>
+    // Hemant Singh's LinkedIn profile (shown in the bottom-right credit)
+    window.CREDIT_LINKEDIN = 'https://www.linkedin.com/in/hemant-singh-3d-designer-developer/';
+    (() => {
+      const url = window.CREDIT_LINKEDIN;
+      for (const id of ['credit-linkedin', 'credit-linkedin-card']) {
+        const a = document.getElementById(id);
+        if (url) a.href = url; else a.style.display = 'none';
+      }
+      const btn = document.getElementById('credit-btn'), card = document.getElementById('credit-card');
+      btn.addEventListener('click', (e) => { card.classList.toggle('hidden'); btn.blur(); e.stopPropagation(); });
+      addEventListener('pointerdown', (e) => { if (!document.getElementById('credit').contains(e.target)) card.classList.add('hidden'); });
+    })();
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

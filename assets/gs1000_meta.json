@@ -1,0 +1,120 @@
+{
+ "clips": {
+  "door": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 3
+  },
+  "glass": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 3
+  },
+  "shields": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 17
+  },
+  "wings": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 5
+  },
+  "gear": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 15
+  },
+  "rearEngines": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 13
+  },
+  "exhaust": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 12
+  },
+  "screens": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 5
+  },
+  "ramp": {
+   "min": 0,
+   "max": 0.5,
+   "ref": 0,
+   "bones": 5
+  },
+  "wingPitchFront": {
+   "min": -1,
+   "max": 1,
+   "ref": 10,
+   "bones": 3
+  },
+  "wingPitchRear": {
+   "min": -1,
+   "max": 1,
+   "ref": 10,
+   "bones": 3
+  },
+  "turn": {
+   "min": -0.5,
+   "max": 0.5,
+   "ref": 10,
+   "bones": 3
+  },
+  "consoleSlide": {
+   "min": -0.16,
+   "max": 0,
+   "ref": 20,
+   "bones": 1
+  }
+ },
+ "frames": 20,
+ "fps": 24,
+ "stabilisers": {
+  "Controler_L.001": "S_Thrust_L.001",
+  "Controler_L.002": "S_Thrust_L.003",
+  "Controler_R.001": "S_Thrust_R.001",
+  "Controler_R.002": "S_Thrust_R.003",
+  "Controler_L.003": "S_Thrust_L.005",
+  "Controler_L.004": "S_Thrust_L.007",
+  "Controler_R.003": "S_Thrust_R.005",
+  "Controler_R.004": "S_Thrust_R.007"
+ },
+ "flames": {
+  "wing": [
+   "Flames_L",
+   "Flames_R"
+  ],
+  "tail": [
+   "Flames_Tail_L",
+   "Flames_Tail_R"
+  ],
+  "main": [
+   "Main Thruster",
+   "Main Thruster2"
+  ],
+  "stab": {}
+ },
+ "groundZ": -1.55,
+ "armatureLocation": [
+  0.0,
+  0.8500999808311462,
+  1.3758000135421753
+ ],
+ "pilotHead": [
+  0.0,
+  0.69,
+  1.436
+ ]
+}
