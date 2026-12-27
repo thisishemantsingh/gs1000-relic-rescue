@@ -15,6 +15,11 @@ in your own worlds and build something new with it. No sign-ups, no paywalls,
 no catch. A mention of **Hemant Singh** as the creator is always appreciated,
 and if you make something with it, I would love to see it.
 
+**Licenses:** the code is under the [MIT License](LICENSE); the GS1000
+spaceship model and assets are under [CC BY 4.0](LICENSE-ASSETS.md) — use them
+for anything, even commercially, just credit *"GS1000 spaceship by Hemant
+Singh"*. three.js keeps its own MIT license (`vendor/three/LICENSE`).
+
 ## About the game
 
 A browser game and flight simulator for the GS1000 pod, built from
