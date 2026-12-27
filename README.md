@@ -1,9 +1,9 @@
 # GS1000 · Relic Rescue
 
-> *"I built a ship to cross the dark between the stars —*
-> *and then I opened the hangar doors.*
-> *Take her. Fly her. Make her yours.*
-> *Some things grow brighter the more freely they are given."*
+> *"Be as free as the stars, as limitless as the galaxy,*
+> *and as infinite as the universe.*
+> *You were never meant to be confined to one little corner of existence*
+> *when the entire cosmos was made for you to explore."*
 >
 > — Hemant Singh
 
