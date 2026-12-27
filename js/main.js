@@ -498,12 +498,17 @@ function setupLooks() {
 }
 function updateLooks(dt, t) {
   // reflections
+  // (each capture draws the scene 6 times, so it runs ~8x/s when moving fast and
+  // ~1.3x/s when slow or parked, and skips the shadow passes — keeps frames even)
   envT -= dt;
   if (envT <= 0) {
-    envT = 0.12;
+    envT = 0.12 + 0.63 * (1 - clamp(S.vel.length() / 40, 0, 1));
     envCam.position.copy(S.pos);
     ship.visible = false;
+    const sh = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false;
     envCam.update(renderer, scene);
+    renderer.shadowMap.autoUpdate = sh;
     ship.visible = true;
   }
   // nav lamps: a double flash every 1.3 s over a dim steady glow
