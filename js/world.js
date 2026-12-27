@@ -80,11 +80,12 @@ export function buildWorld(scene, renderer) {
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { sunDir: { value: new THREE.Vector3(-0.55, 0.22, -0.8).normalize() }, uSpace: { value: 0 }, uDay: { value: 0 }, uNight: { value: 0 } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
+    vertexShader: `varying vec3 vDirV; void main(){ vDirV = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
     fragmentShader: `
-      varying vec3 vDir; uniform vec3 sunDir; uniform float uSpace; uniform float uDay; uniform float uNight;
+      varying vec3 vDirV; uniform vec3 sunDir; uniform float uSpace; uniform float uDay; uniform float uNight;
       float hash(vec3 p){ p = fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
       void main(){
+        vec3 vDir = normalize(vDirV);   // re-normalise per pixel: interpolation shortens it and the sun glow showed the sphere's facets
         float h = clamp(vDir.y, -0.2, 1.0);
         // twilight palette, blended to day and to night by the time of day
         vec3 zenith = mix(mix(vec3(0.012, 0.018, 0.06), vec3(0.16, 0.26, 0.52), uDay), vec3(0.002, 0.003, 0.01), uNight);
